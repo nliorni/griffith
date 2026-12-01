@@ -1,0 +1,6 @@
+##gff-version 3
+chr1	test	gene	100	900	.	+	.	ID=gene1;Name=GENE 1;Note=a%3Bb
+chr1	test	mRNA	100	900	.	+	.	ID=tx1;Parent=gene1
+##FASTA
+>chr1
+ACGTACGT

@@ -25,6 +25,17 @@ gf.subset(
 
 Subset by chromosome/contig, feature type, and attributes.
 
+## `Griffith.sort()`
+
+```python
+gf.sort()                        # seqid, start, end (desc), feature rank
+gf.sort(by=["seqid", "start"])   # plain column sort
+```
+
+The default sort is hierarchical: features sharing a start coordinate are ordered
+enclosing-first and by feature type, so a gene precedes its transcript, which
+precedes its first exon.
+
 ## `Griffith.add_feature()`
 
 ```python
@@ -53,9 +64,16 @@ Return a Polars DataFrame containing broken parent-child relationships.
 
 Return a LazyFrame with exactly the 9 canonical columns.
 
+With `rebuild_attributes=True` (default), only rows whose flattened columns were
+modified get column 9 updated. The update keeps every key that was not
+flattened. Unmodified rows are written verbatim. If you pass a `dialect`
+different from the object's, column 9 is rebuilt from the flattened columns
+only.
+
 ## `Griffith.write()`
 
-Write GFF/GTF output to disk.
+Write GFF/GTF output to disk as unquoted TSV. GFF3 output starts with a
+`##gff-version 3` line (controlled by `header=`).
 
 ## `Griffith.write_table()`
 

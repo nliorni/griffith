@@ -1,0 +1,5 @@
+##description: GENCODE-style toy annotation
+chr1	HAVANA	gene	100	900	.	+	.	gene_id "ENSG1.1"; gene_type "protein_coding"; gene_name "A1"; level 2; tag "overlapping_locus";
+chr1	HAVANA	transcript	100	900	.	+	.	gene_id "ENSG1.1"; transcript_id "ENST1.1"; gene_type "protein_coding"; gene_name "A1"; transcript_type "protein_coding"; level 2; tag "basic"; tag "CCDS"; transcript_support_level "1";
+chr1	HAVANA	exon	100	200	.	+	.	gene_id "ENSG1.1"; transcript_id "ENST1.1"; exon_number 1; exon_id "ENSE1.1"; level 2;
+chr1	HAVANA	CDS	150	200	.	+	0	gene_id "ENSG1.1"; transcript_id "ENST1.1"; exon_number 1; level 2;

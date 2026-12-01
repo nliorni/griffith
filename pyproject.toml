@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "griffith"
-version = "0.1.0"
+dynamic = ["version"]
 description = "A fast, Polars-backed Python library for GFF/GTF manipulation."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,10 +28,12 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = [
-    "polars>=1.0.0",
+    "polars>=1.25",
 ]
 
 [project.optional-dependencies]
@@ -48,6 +50,9 @@ griffith = "griffith.cli:main"
 Homepage = "https://github.com/nliorni/griffith"
 Repository = "https://github.com/nliorni/griffith"
 Issues = "https://github.com/nliorni/griffith/issues"
+
+[tool.hatch.version]
+path = "src/griffith/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/griffith"]
@@ -68,6 +73,10 @@ ignore = [
     "PLR2004",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# Benchmark notebooks: long table/plot lines and re-run cells are expected.
+"*.ipynb" = ["E501", "F811", "PLW0108"]
+
 [tool.mypy]
 python_version = "3.10"
 strict = true
@@ -75,3 +84,4 @@ warn_unused_ignores = true
 warn_return_any = true
 show_error_codes = true
 packages = ["griffith"]
+mypy_path = "src"

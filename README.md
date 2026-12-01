@@ -219,6 +219,20 @@ griffith stats annotation.gtf --dialect gtf
 
 ---
 
+## Benchmarks
+
+The notebooks in `examples/` benchmark Griffith on the GENCODE v50
+`chr_patch_hapl_scaff.basic` annotation, which is not stored in this repository.
+To re-run them, download it into `tests/data/` first:
+
+```bash
+curl -L -o tests/data/gencode.v50.chr_patch_hapl_scaff.basic.annotation.gtf.gz \
+  https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_50/gencode.v50.chr_patch_hapl_scaff.basic.annotation.gtf.gz
+gunzip tests/data/gencode.v50.chr_patch_hapl_scaff.basic.annotation.gtf.gz
+```
+
+---
+
 ## Design principles
 
 1. **No Pandas.** All dataframe operations use Polars.
@@ -227,8 +241,10 @@ griffith stats annotation.gtf --dialect gtf
    attributes, not nested Python objects.
 4. **Controlled attribute flattening.** Only selected attributes are parsed into
    columns to avoid memory blow-up.
-5. **Round-trip export.** Flattened attributes can be reconstructed into a valid
-   GTF/GFF3 9th column.
+5. **Lossless round-trip export.** Reading and writing a file without changes
+   reproduces its feature lines byte for byte. When flattened columns are
+   edited, those rows get the 9th column updated while every other attribute is
+   kept.
 
 ---
 
@@ -238,7 +254,11 @@ griffith stats annotation.gtf --dialect gtf
   patterns. Highly irregular attribute strings may require custom preprocessing.
 - Global sorting may require more memory than streaming filters because sorting
   is a global operation.
-- GFF3 URL-decoding is not yet applied during parsing.
+- GFF3 values are kept percent-encoded (e.g. `%3B`) in flattened columns; they
+  are not URL-decoded during parsing.
+- Repeated GTF keys (e.g. several `tag` entries) flatten to their first value;
+  the other values are still preserved on export.
+- A GFF3 `##FASTA` section is skipped when reading and is not written back.
 - Full ontology-level validation is not yet implemented.
 
 ---

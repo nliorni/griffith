@@ -45,3 +45,30 @@ GTF_TRANSCRIPT_CHILD_FEATURES: tuple[str, ...] = (
     "start_codon",
     "stop_codon",
 )
+
+#: Polars execution engines accepted by ``Griffith.collect()``.
+Engine = Literal["auto", "in-memory", "streaming", "gpu"]
+
+#: Default rank of feature types for hierarchical sorting: parents before
+#: children for features that share a start coordinate. Unknown features sort
+#: after the known ones.
+FEATURE_SORT_ORDER: tuple[str, ...] = (
+    "region",
+    "chromosome",
+    "gene",
+    "ncRNA_gene",
+    "pseudogene",
+    "transcript",
+    "mRNA",
+    "lnc_RNA",
+    "ncRNA",
+    "primary_transcript",
+    "exon",
+    "five_prime_UTR",
+    "UTR",
+    "start_codon",
+    "CDS",
+    "stop_codon",
+    "three_prime_UTR",
+    "Selenocysteine",
+)

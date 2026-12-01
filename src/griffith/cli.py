@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 from pathlib import Path
 
 import polars as pl
@@ -11,18 +12,22 @@ from griffith.core import Griffith
 from griffith.types import COMMON_ATTRIBUTE_COLUMNS
 
 
-def _parse_attributes(raw: list[str] | None) -> dict[str, list[str]]:
+def _attribute_filter(item: str) -> tuple[str, str]:
+    """argparse ``type`` for ``--where-attr KEY=VALUE``."""
+    key, sep, value = item.partition("=")
+    if not sep or not key:
+        raise argparse.ArgumentTypeError(
+            f"invalid attribute filter '{item}'; expected KEY=VALUE"
+        )
+    return key, value
+
+
+def _group_attribute_filters(
+    items: Sequence[tuple[str, str]] | None,
+) -> dict[str, list[str]]:
     parsed: dict[str, list[str]] = {}
-
-    for item in raw or []:
-        if "=" not in item:
-            raise argparse.ArgumentTypeError(
-                f"Invalid attribute filter '{item}'. Expected KEY=VALUE."
-            )
-
-        key, value = item.split("=", 1)
+    for key, value in items or []:
         parsed.setdefault(key, []).append(value)
-
     return parsed
 
 
@@ -39,14 +44,17 @@ def _add_common_args(parser: argparse.ArgumentParser) -> None:
         action="append",
         default=[],
         help=(
-            "Attribute key to flatten. Can be repeated. "
-            "Defaults to common GTF/GFF3 keys."
+            "Extra attribute key to flatten, in addition to the common "
+            "GTF/GFF3 keys. Can be repeated."
         ),
     )
 
 
-def _load(args: argparse.Namespace) -> Griffith:
-    attrs = tuple(dict.fromkeys([*COMMON_ATTRIBUTE_COLUMNS, *args.attr]))
+def _load(
+    args: argparse.Namespace,
+    extra_attrs: Sequence[str] = (),
+) -> Griffith:
+    attrs = tuple(dict.fromkeys([*COMMON_ATTRIBUTE_COLUMNS, *args.attr, *extra_attrs]))
     return Griffith.from_file(
         args.input,
         dialect=args.dialect,
@@ -67,8 +75,9 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 
 def cmd_subset(args: argparse.Namespace) -> int:
-    gf = _load(args)
-    attribute_filters = _parse_attributes(args.where_attr)
+    attribute_filters = _group_attribute_filters(args.where_attr)
+    # Filtered keys must be flattened, even if not passed with --attr.
+    gf = _load(args, extra_attrs=list(attribute_filters))
 
     subset = gf.subset(
         seqid=args.seqid,
@@ -130,6 +139,8 @@ def build_parser() -> argparse.ArgumentParser:
     subset.add_argument(
         "--where-attr",
         action="append",
+        type=_attribute_filter,
+        metavar="KEY=VALUE",
         help="Attribute filter formatted as KEY=VALUE. Can be repeated.",
     )
     subset.set_defaults(func=cmd_subset)
@@ -152,9 +163,9 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     return int(args.func(args))
 
 

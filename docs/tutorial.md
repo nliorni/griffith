@@ -211,7 +211,14 @@ Write this subset back to a valid GTF file:
 chr1_exons.write("chr1.exons.gtf")
 ```
 
-The output contains the standard nine GTF columns, with the 9th attribute column rebuilt from the flattened attributes.
+The output contains the standard nine GTF columns. Rows you did not modify are
+written exactly as they were read, including attributes that were never flattened
+(for example `level` or repeated `tag` entries).
+
+If you change a flattened column, for example with `with_columns()`, only the
+changed rows get their 9th column updated. The flattened keys are written first,
+followed by all the other original keys, so nothing is lost. Pass
+`rebuild_attributes=False` to always write the original 9th column unchanged.
 
 ---
 

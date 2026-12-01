@@ -56,9 +56,22 @@ sparse columns and should be avoided.
 
 ## Export
 
-`to_gff()` reconstructs the canonical 9-column annotation table. If
-`rebuild_attributes=True`, the 9th column is regenerated from flattened
-attribute columns.
+`to_gff()` reconstructs the canonical 9-column annotation table.
+
+Export is lossless by default. For each row, Griffith re-extracts the flattened
+keys from the stored column 9 and compares them with the flattened columns:
+
+- unchanged rows are written verbatim;
+- changed rows get the flattened keys written first, followed by the rest of the
+  original column 9 with the first occurrence of each flattened key removed.
+  Repeated keys such as GTF `tag` therefore keep all their values.
+
+Converting between dialects (`write(..., dialect="gff3")` on a GTF) rebuilds
+column 9 from the flattened columns only.
+
+Value escaping is shared by the Python and Polars code paths. GTF values are
+double-quoted with `\"` escapes. GFF3 values are kept percent-encoded as read,
+and only `;`, `=`, `&`, tab, CR and LF are encoded on write.
 
 ## Performance model
 

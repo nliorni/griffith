@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/griffith-logo.svg" alt="Griffith logo" width="640">
+</p>
+
 # Griffith
 
 **Griffith** is a fast, dataframe-oriented Python library for manipulating

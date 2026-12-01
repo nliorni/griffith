@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/griffith-logo.svg" alt="Griffith logo" width="640">
+  <img src="docs/assets/griffith-logo.svg" alt="Griffith logo" width="160">
 </p>
 
 # Griffith
